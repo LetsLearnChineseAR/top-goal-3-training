@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تدريب تفاعلي Top Goal 3 — الوحدتان 3 و4</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#fdf2f8,#ecfdf5);margin:0;padding:16px;color:#1f2937}
+.card{max-width:640px;margin:0 auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+h1{font-size:20px;text-align:center;color:#0f766e;margin:0 0 4px}
+.sub{text-align:center;color:#6b7280;font-size:13px;margin-bottom:16px}
+input{width:100%;padding:12px;border:2px solid #99f6e4;border-radius:12px;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:12px;border:none;border-radius:12px;background:#0d9488;color:#fff;font-size:16px;cursor:pointer;margin-top:12px}
+button:hover{background:#0f766e}
+.q{direction:ltr;text-align:left;font-size:17px;margin:14px 0;font-weight:600}
+.opt{display:block;width:100%;text-align:left;direction:ltr;background:#f0fdfa;border:2px solid #ccfbf1;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;font-size:16px;color:#1f2937}
+.opt:hover{border-color:#5eead4}
+.opt.ok{background:#dcfce7;border-color:#22c55e}
+.opt.bad{background:#fee2e2;border-color:#ef4444}
+.bar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:#14b8a6;transition:width .3s}
+.badge{display:inline-block;background:#ede9fe;color:#6d28d9;border-radius:99px;padding:2px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:8px;border-bottom:1px solid #e5e7eb;text-align:right}
+.hide{display:none}
+.score{text-align:center;font-size:22px;color:#0f766e;font-weight:700}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>⭐ تدريب تفاعلي — Top Goal 3 ⭐</h1>
+<div class="sub">الوحدتان 3 و4 · المعلمة زينب الحنيني · الابتدائية الرابعة في الزلفي</div>
+<div id="start">
+<input id="name" placeholder="اكتبي اسمك هنا">
+<button onclick="start()">ابدئي التدريب 🚀</button>
+</div>
+<div id="quiz" class="hide">
+<div class="bar"><div class="fill" id="fill" style="width:0%"></div></div>
+<div style="margin-top:10px"><span class="badge" id="sec"></span> <span id="prog" style="font-size:13px;color:#6b7280"></span></div>
+<div class="q" id="qtext"></div>
+<div id="opts"></div>
+</div>
+<div id="end" class="hide">
+<div class="score" id="final"></div>
+<p style="text-align:center">📸 صوّري نتيجتك وأرسليها لمعلمتك</p>
+<h3>🏆 لوحة الترتيب (على هذا الجهاز)</h3>
+<table id="board"></table>
+<button onclick="location.reload()">إعادة المحاولة</button>
+</div>
+</div>
+<script>
+const Q=[
+["Vocabulary","I read an interesting article in the .......... yesterday.",["magazine","puzzle","oud"],0],
+["Vocabulary","We finished a difficult .......... last night.",["magazine","puzzle","tune"],1],
+["Vocabulary","A group of people who play music together is a ...........",["band","concert","festival"],0],
+["Vocabulary","The middle of the night, at 12:00 a.m., is ...........",["online","midnight","prize"],1],
+["Vocabulary","The police are looking for a .......... child.",["missing","business","message"],0],
+["Vocabulary","My father left his job to start his own ...........",["message","missing","business"],2],
+["Vocabulary","A person who helps protect online information is a ...........",["robot","cybersecurity analyst","AI specialist"],1],
+["Vocabulary","A person who develops artificial intelligence systems is an ...........",["AI specialist","robot","cybersecurity analyst"],0],
+["Grammar",".......... have you played tennis? — For three years.",["Where are","What do","How long"],2],
+["Grammar","She has liked cooking .......... 2020.",["for","since","when"],1],
+["Grammar","I have been a member of this club .......... five months.",["for","since","when"],0],
+["Grammar","While I .......... a book, someone knocked on the door.",["am reading","was reading","were reading"],1],
+["Grammar","We .......... to school when it started raining.",["walk","was walking","were walking"],2],
+["Grammar","The teacher .......... teaches us English is very kind.",["who","which","while"],0],
+["Spelling","Choose the correct spelling:",["tradishion","tradition","tradision"],1],
+["Spelling","Write the missing letters: in _ _ tation",["fi","vi","ve"],1],
+["Spelling","Unscramble the letters: m-p-t-a-s",["stamps","stapm","stamp"],0],
+["Spelling","Choose the correct spelling:",["truck","trukc","trucke"],0],
+["Spelling","Write the missing letters: fi _ _ fighter",["er","ar","re"],2],
+["Spelling","Fill in the missing letters: My brother wants to be a robo _ _ cs engineer.",["it","te","ti"],2]
+];
+let i=0,score=0,name="",t0=0;
+function start(){name=document.getElementById('name').value.trim();if(!name){alert('اكتبي اسمك أولًا');return}document.getElementById('start').classList.add('hide');document.getElementById('quiz').classList.remove('hide');t0=Date.now();show()}
+function show(){const q=Q[i];document.getElementById('fill').style.width=(i/Q.length*100)+'%';document.getElementById('sec').textContent=q[0];document.getElementById('prog').textContent='سؤال '+(i+1)+' من '+Q.length;document.getElementById('qtext').textContent=(i+1)+'. '+q[1];const o=document.getElementById('opts');o.innerHTML='';q[2].forEach((t,idx)=>{const b=document.createElement('button');b.className='opt';b.textContent='ABC'[idx]+') '+t;b.onclick=()=>pick(b,idx,q[3]);o.appendChild(b)})}
+function pick(b,idx,ans){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);if(idx===ans){b.classList.add('ok');score++}else{b.classList.add('bad');document.querySelectorAll('.opt')[ans].classList.add('ok')}setTimeout(()=>{i++;if(i<Q.length)show();else finish()},900)}
+function finish(){document.getElementById('quiz').classList.add('hide');document.getElementById('end').classList.remove('hide');const secs=Math.round((Date.now()-t0)/1000);document.getElementById('final').textContent='أحسنتِ يا '+name+'! نتيجتك '+score+' من 20';let arr=[];try{arr=JSON.parse(localStorage.getItem('tg3board')||'[]')}catch(e){}arr.push({n:name,s:score,t:secs});arr.sort((a,b)=>b.s-a.s||a.t-b.t);try{localStorage.setItem('tg3board',JSON.stringify(arr))}catch(e){}document.getElementById('board').innerHTML='<tr><th>الترتيب</th><th>الاسم</th><th>النتيجة</th></tr>'+arr.map((r,k)=>'<tr><td>'+(k+1)+'</td><td>'+r.n+'</td><td>'+r.s+'/20</td></tr>').join('')}
+</script>
+</body>
+</html>
